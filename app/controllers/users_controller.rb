@@ -5,7 +5,8 @@ class UsersController < ApplicationController
     :grant_admin_role, :remove_admin_role,
     :grant_admin_permission, :remove_admin_permission,
     :grant_all_admin_permissions, :revoke_all_admin_permissions,
-    :edit_admin_permissions, :update_admin_permissions
+    :edit_admin_permissions, :update_admin_permissions,
+    :reset_totp
   ].freeze
 
   skip_before_action :authorize_admin_permission, only: MANAGE_ADMIN_PERMISSIONS_ACTIONS
@@ -29,6 +30,18 @@ class UsersController < ApplicationController
     get_api_client_params
     get_group_from_params
     get_delegation_from_params
+  end
+
+  # e.g. after a lost phone; the user sets TOTP up again on the next sign-in
+  def reset_totp
+    ActiveRecord::Base.transaction do
+      @user.user_totp&.destroy!
+      UserSession.where(user_id: @user.id).delete_all
+    end
+
+    respond_with @user,
+                 location: -> { user_path(@user) },
+                 notice: 'The second factor (TOTP) has been reset and the user has been signed out.'
   end
 
   def reset_usage_terms

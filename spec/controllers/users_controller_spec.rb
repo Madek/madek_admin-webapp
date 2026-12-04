@@ -685,6 +685,42 @@ describe UsersController do
     end
   end
 
+  describe '#reset_totp' do
+    let(:user) { create :admin_user }
+
+    before do
+      UserTotp.create!(user: user, secret_encrypted: 'encrypted', confirmed_at: Time.current)
+      UserSession.create!(user_id: user.id, auth_system: create(:auth_system))
+    end
+
+    it 'removes the second factor and signs the user out' do
+      delete(
+        :reset_totp,
+        params: { id: user.id },
+        session: { user_id: admin_user.id }
+      )
+
+      expect(response).to redirect_to(user_path(user))
+      expect(UserTotp.where(user_id: user.id)).to be_empty
+      expect(UserSession.where(user_id: user.id)).to be_empty
+    end
+
+    it 'is forbidden without manage_admin_permissions' do
+      admin_user.admin.admin_permissions
+        .where(permission_key: 'manage_admin_permissions').destroy_all
+
+      delete(
+        :reset_totp,
+        params: { id: user.id },
+        session: { user_id: admin_user.id }
+      )
+
+      expect(response).to have_http_status(:forbidden)
+      expect(UserTotp.where(user_id: user.id)).to be_present
+      expect(UserSession.where(user_id: user.id)).to be_present
+    end
+  end
+
   def flash_message(action, type)
     I18n.t type, scope: "flash.actions.#{action}", resource_name: 'User'
   end

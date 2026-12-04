@@ -255,6 +255,21 @@ feature 'Admin Users' do
     expect(page).to have_link 'foo', href: group_path(group_1)
   end
 
+  scenario 'view/show: second factor status and reset', browser: :firefox do
+    user = create :user
+    UserTotp.create!(user: user, secret_encrypted: 'encrypted', confirmed_at: Time.current)
+
+    visit user_path(user)
+    expect(page).to have_content 'Second factor (TOTP)'
+    expect(page).to have_content 'Set up on'
+
+    accept_confirm { click_link 'Reset second factor' }
+
+    expect(page).to have_content 'The second factor (TOTP) has been reset'
+    expect(page).to have_content 'Not set up'
+    expect(UserTotp.where(user_id: user.id)).to be_empty
+  end
+
   scenario 'view/show: show deactivated label in the header' do
     deactivated_user = create(:user, :deactivated)
 

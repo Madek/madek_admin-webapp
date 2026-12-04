@@ -41,6 +41,7 @@ Rails.application.routes.draw do
         delete :revoke_all_admin_permissions
         get :edit_admin_permissions
         patch :update_admin_permissions
+        delete :reset_totp
       end
       collection do
         get :new_with_person

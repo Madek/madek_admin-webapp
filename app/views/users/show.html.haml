@@ -66,6 +66,26 @@
   %tr
     = admin_db_column "password_sign_in_enabled"
     %td= @user.password_sign_in_enabled
+  %tr
+    %td
+      %strong Second factor (TOTP)
+    %td
+      - totp = @user.user_totp
+      - if totp.nil?
+        Not set up
+      - elsif totp.confirmed?
+        Set up on #{totp.confirmed_at}
+      - else
+        Setup started, not confirmed yet
+      - if totp&.locked_until.present? && totp.locked_until > Time.current
+        %span.label.label-danger Locked until #{totp.locked_until} (too many wrong codes)
+      - if totp && current_user.has_admin_permission?('manage_admin_permissions')
+        = link_to 'Reset second factor',
+            reset_totp_user_path(@user),
+            method: :delete,
+            data: { confirm: 'The second factor will be removed and the user signed out. They set it up again on the next sign-in. Proceed?' },
+            class: 'btn btn-warning btn-sm',
+            style: 'margin-left: 1em'
 
 
 %h3.title-between Memberships
