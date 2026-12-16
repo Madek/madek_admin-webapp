@@ -1,10 +1,10 @@
 traits:
   mise: true
 scripts:
-  firefox-asdf-install:
+  firefox-setup:
     exclusive_executor_resource: asdf-firefox
     body: ./bin/env/firefox-setup
   test:
     start_when:
       firefox is installed:
-        script_key: firefox-asdf-install
+        script_key: firefox-setup
