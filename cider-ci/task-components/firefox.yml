@@ -2,7 +2,7 @@ traits:
   mise: true
 scripts:
   firefox-setup:
-    exclusive_executor_resource: asdf-firefox
+    exclusive_executor_resource: firefox-setup
     body: ./bin/env/firefox-setup
   test:
     start_when:
